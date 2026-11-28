@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CE Section B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3B6EF0">
+<title>CE Section B</title>
+<script>
+const manifest={name:"CE Section B — RUET",short_name:"CE Routine",description:"RUET Civil Engineering Section B",start_url:"./",display:"standalone",background_color:"#0B0F1A",theme_color:"#3B6EF0",orientation:"portrait-primary",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%233B6EF0'/%3E%3Ctext x='96' y='135' font-size='110' text-anchor='middle' fill='white'%3E📅%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"},{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%233B6EF0'/%3E%3Ctext x='256' y='360' font-size='300' text-anchor='middle' fill='white'%3E📅%3C/text%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml"}]};
+const mb=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(mb);document.head.appendChild(ml);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════ TOKENS ══════════════════ */
+:root{
+  --bg:#0B0F1A;--bg2:#0F1525;--surface:#131B2E;--surface2:#192236;--surface3:#1E2A42;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#E8EEFF;--text2:#8B9CC4;--muted:#4B5A7A;
+  --accent:#5B87FF;--accent-lt:rgba(91,135,255,0.14);
+  --green:#22C55E;--red:#EF4444;--warn:#F59E0B;
+  --radius:14px;--shadow:0 2px 16px rgba(0,0,0,0.4);--shadow2:0 8px 32px rgba(0,0,0,0.5);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;background:#0B0F1A;}
+body{
+  font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;
+  background:var(--bg);color:var(--text);min-height:100%;
+  -webkit-font-smoothing:antialiased;
+  padding-top:var(--safe-t);
+  padding-bottom:calc(var(--safe-b)+68px);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 70% -10%,rgba(91,135,255,0.08) 0%,transparent 70%),
+    radial-gradient(ellipse 40% 30% at 10% 90%,rgba(139,92,246,0.05) 0%,transparent 70%);
+}
+
+/* ══════════════════ PIN OVERLAY ══════════════════ */
+.pin-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(7,9,15,0.97);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s;
+}
+.pin-overlay.open{opacity:1;pointer-events:all;}
+.pin-box{
+  width:100%;max-width:320px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:24px;padding:32px 28px;
+  text-align:center;
+  box-shadow:0 0 60px rgba(91,135,255,0.15);
+}
+.pin-logo{font-size:48px;margin-bottom:16px;}
+.pin-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.pin-sub{font-size:12px;color:var(--muted);margin-bottom:28px;}
+.pin-dots{
+  display:flex;align-items:center;justify-content:center;
+  gap:14px;margin-bottom:28px;
+}
+.pin-dot{
+  width:16px;height:16px;border-radius:50%;
+  border:2px solid var(--border2);background:transparent;
+  transition:all .15s;
+}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px var(--accent-lt);}
+.pin-dot.error{background:var(--red);border-color:var(--red);}
+.pin-error{font-size:12px;color:var(--red);margin-bottom:16px;min-height:18px;font-weight:500;}
+.pin-numpad{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+}
+.pin-key{
+  height:58px;border-radius:14px;border:1px solid var(--border2);
+  background:var(--surface2);color:var(--text);
+  font-size:20px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .12s,transform .08s;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.pin-key:active{background:var(--accent);transform:scale(.95);}
+.pin-key.zero{grid-column:2;}
+.pin-key.del{font-size:16px;color:var(--text2);}
+.pin-key.del:active{background:var(--surface3);}
+.pin-cancel{
+  margin-top:16px;width:100%;padding:12px;
+  border-radius:12px;border:1px solid var(--border);background:transparent;
+  color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;
+}
+
+/* ══════════════════ HEADER ══════════════════ */
+header{
+  position:sticky;top:0;z-index:300;
+  background:rgba(11,15,26,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.header-inner{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;max-width:900px;margin:0 auto;
+}
+.nav-row{display:flex;gap:4px;flex-shrink:0;}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border2);background:var(--surface);
+  cursor:pointer;color:var(--text2);font-size:16px;
+  transition:background .15s;flex-shrink:0;-webkit-tap-highlight-color:transparent;
+}
+.icon-btn:hover,.icon-btn:active{background:var(--surface2);}
+.today-btn{
+  padding:0 11px;height:36px;border-radius:10px;
+  border:1px solid var(--border2);background:var(--surface);
+  font-size:12px;font-weight:600;color:var(--text);cursor:pointer;white-space:nowrap;
+}
+.header-brand{flex:1;text-align:center;min-width:0;}
+.header-title{font-size:14px;font-weight:700;color:var(--text);}
+.header-sub{font-size:9px;color:var(--muted);}
+.view-seg{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--border2);background:var(--surface);flex-shrink:0;}
+.view-seg button{padding:0 10px;height:36px;border:none;background:transparent;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;}
+.view-seg button.active{background:var(--accent);color:#fff;}
+/* Admin badge on settings btn — only shown when unlocked */
+.settings-btn{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border2);background:var(--surface);
+  cursor:pointer;color:var(--text2);flex-shrink:0;position:relative;
+  transition:background .15s;-webkit-tap-highlight-color:transparent;
+}
+.settings-btn:hover,.settings-btn:active{background:var(--surface2);}
+.admin-badge{
+  position:absolute;top:-4px;right:-4px;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--green);border:2px solid var(--bg);
+  display:none;
+}
+body.admin-unlocked .admin-badge{display:block;}
+
+/* ══════════════════ ADMIN LOCK BTN (top right of header, hidden by default) ══════════════════ */
+.lock-btn{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.1);
+  cursor:pointer;color:var(--red);flex-shrink:0;
+  display:none;
+  transition:background .15s;
+}
+body.admin-unlocked .lock-btn{display:flex;}
+
+/* ══════════════════ PANEL ══════════════════ */
+.panel-backdrop{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,0.5);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s;}
+.panel-backdrop.open{opacity:1;pointer-events:all;}
+.panel{
+  position:fixed;top:0;right:0;bottom:0;width:300px;max-width:92vw;z-index:500;
+  background:var(--surface);border-left:1px solid var(--border2);
+  display:flex;flex-direction:column;overflow-y:auto;
+  transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);
+  padding-top:var(--safe-t);
+}
+.panel.open{transform:translateX(0);}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;}
+.panel-title{font-size:15px;font-weight:700;color:var(--text);}
+.panel-close{width:28px;height:28px;border-radius:8px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.panel-section{padding:14px 18px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.panel-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px;border-bottom:1px solid var(--border);}
+.panel-row-label{font-size:13px;font-weight:500;color:var(--text);}
+.panel-row-left{flex:1;}
+.panel-divider{height:8px;background:var(--bg2);}
+.toggle{position:relative;display:inline-flex;width:44px;height:24px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-track{position:absolute;inset:0;border-radius:24px;background:var(--border2);cursor:pointer;transition:background .2s;}
+.toggle input:checked+.toggle-track{background:var(--accent);}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.toggle input:checked~.toggle-thumb{transform:translateX(20px);}
+.chip-row{display:flex;gap:6px;padding:4px 18px 12px;flex-wrap:wrap;}
+.chip-opt{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;transition:all .15s;}
+.chip-opt.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.panel-btn{margin:0 18px 10px;padding:10px 16px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--text);border:1px solid var(--border2);background:var(--surface2);cursor:pointer;text-decoration:none;transition:background .15s;}
+.panel-btn:hover{background:var(--surface3);}
+input[type=date],input[type=text],input[type=password]{border:1px solid var(--border2);border-radius:8px;padding:7px 10px;background:var(--surface2);color:var(--text);font-family:'Inter',sans-serif;font-size:12px;outline:none;}
+
+/* Profile card */
+.profile-card{margin:0 18px 16px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:18px;text-align:center;}
+.profile-avatar{width:60px;height:60px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#3B6EF0,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;}
+.profile-name{font-size:15px;font-weight:700;color:var(--text);}
+.profile-id{font-size:12px;color:var(--accent);font-weight:600;margin-top:2px;}
+.profile-dept{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.4;}
+.admin-status{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(34,197,94,0.1);color:var(--green);border:1px solid rgba(34,197,94,0.2);}
+.admin-status.locked{background:rgba(75,90,122,0.2);color:var(--muted);border-color:var(--border);}
+
+/* Change PIN section — only visible to admin */
+.admin-only{display:none;}
+body.admin-unlocked .admin-only{display:block;}
+.admin-only-flex{display:none;}
+body.admin-unlocked .admin-only-flex{display:flex;}
+
+/* ══════════════════ SEARCH ══════════════════ */
+.search-overlay{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);display:flex;align-items:flex-start;justify-content:center;padding:70px 14px 14px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.search-overlay.open{opacity:1;pointer-events:all;}
+.search-box{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--border2);border-radius:16px;overflow:hidden;box-shadow:var(--shadow2);}
+.search-input-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);}
+.search-input{flex:1;border:none;background:transparent;font-size:15px;color:var(--text);outline:none;font-family:'Inter',sans-serif;}
+.search-results{max-height:50vh;overflow-y:auto;}
+.search-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;}
+.search-item:hover{background:var(--surface2);}
+.search-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.search-item-name{font-size:13px;font-weight:600;color:var(--text);}
+.search-item-sub{font-size:11px;color:var(--muted);}
+.search-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px;}
+
+/* ══════════════════ MAIN ══════════════════ */
+main{max-width:900px;margin:0 auto;padding:14px 12px;}
+
+/* ══════════════════ HERO ══════════════════ */
+.today-hero{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:relative;overflow:hidden;}
+.today-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;background:radial-gradient(circle,rgba(91,135,255,0.1) 0%,transparent 70%);border-radius:50%;pointer-events:none;}
+.hero-day{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.02em;}
+.hero-date{font-size:11px;color:var(--text2);margin-top:2px;}
+.hero-clock{font-size:22px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+.hero-chip{width:100%;margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;border-left:3px solid var(--accent);}
+.chip-pulse{width:8px;height:8px;border-radius:50%;flex-shrink:0;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(1.4);}}
+.chip-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.chip-name{font-size:13px;font-weight:600;margin-top:1px;}
+.chip-time{font-size:11px;color:var(--text2);}
+
+/* ══════════════════ COUNTDOWN ══════════════════ */
+.countdown-bar{background:linear-gradient(135deg,var(--accent) 0%,#8B5CF6 100%);border-radius:var(--radius);padding:14px 18px;margin-bottom:14px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 20px rgba(91,135,255,0.3);}
+.countdown-bar.hidden{display:none;}
+.cd-label{font-size:10px;font-weight:600;opacity:.8;text-transform:uppercase;letter-spacing:.06em;}
+.cd-title{font-size:15px;font-weight:700;margin-top:2px;}
+.cd-days{font-size:36px;font-weight:800;line-height:1;}
+.cd-days-label{font-size:11px;opacity:.8;text-align:center;}
+
+/* ══════════════════ VIEWS ══════════════════ */
+#view-week,#view-month,#view-calendar{display:none;}
+#view-week.visible,#view-month.visible,#view-calendar.visible{display:block;}
+.view-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;padding-left:2px;}
+
+/* ══════════════════ WEEK COMPACT ══════════════════ */
+.wc-day{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow);}
+.wc-day.is-today{border-color:rgba(91,135,255,.35);}
+.wc-day-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--border);}
+.wc-day-name{font-weight:700;font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;}
+.today-pill{font-size:9px;font-weight:700;background:var(--accent);color:#fff;padding:2px 7px;border-radius:20px;}
+.wc-day-count{font-size:11px;color:var(--muted);}
+.wc-slots{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;}
+.cc-card{display:flex;flex-direction:column;gap:3px;border-radius:10px;padding:10px 12px;min-width:134px;max-width:178px;flex:1 1 134px;border-top:3px solid;background:var(--surface2);position:relative;cursor:default;transition:transform .14s;}
+.cc-card:hover{transform:translateY(-2px);}
+.cc-card.is-now{box-shadow:0 0 0 2px var(--accent),0 0 16px var(--accent-lt);}
+.cc-card .now-tag{position:absolute;top:7px;right:9px;font-size:8px;font-weight:800;color:var(--accent);letter-spacing:.08em;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.cc-code{font-size:9px;font-weight:700;letter-spacing:.06em;opacity:.8;}
+.cc-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.3;}
+.cc-teacher{font-size:10px;color:var(--text2);}
+.cc-time{font-size:9px;color:var(--muted);margin-top:2px;}
+.cc-room{font-size:9px;font-weight:600;background:var(--surface3);border-radius:4px;padding:1px 5px;display:inline-block;margin-top:3px;color:var(--text2);}
+.break-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 12px;background:var(--surface3);border:1px dashed var(--border2);border-radius:10px;min-width:70px;flex:0 0 auto;}
+.break-card span:first-child{font-size:14px;}
+.break-card span:last-child{font-size:9px;color:var(--muted);}
+
+/* ══════════════════ PERIOD GRID ══════════════════ */
+.period-grid{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.pg-table{min-width:600px;width:100%;border-collapse:separate;border-spacing:0;}
+.pg-table th{font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:7px 5px;letter-spacing:.05em;border-bottom:2px solid var(--border2);background:var(--surface);position:sticky;top:0;z-index:1;}
+.pg-table th:first-child{text-align:left;padding-left:12px;}
+.pg-table td{padding:5px 4px;vertical-align:top;border-right:1px solid var(--border);}
+.pg-table td:first-child{font-size:11px;font-weight:700;color:var(--text2);padding:5px 12px;white-space:nowrap;border-right:2px solid var(--border2);min-width:88px;}
+.pg-table tr.is-today td:first-child{color:var(--accent);}
+.pg-cell{background:var(--surface2);border-radius:8px;padding:7px 9px;border-left:3px solid;min-height:50px;}
+.pg-code{font-size:8px;font-weight:800;letter-spacing:.06em;opacity:.8;}
+.pg-name{font-size:10px;font-weight:600;color:var(--text);line-height:1.25;margin-top:1px;}
+.pg-teacher{font-size:9px;color:var(--text2);margin-top:1px;}
+.pg-break{background:var(--surface3);border-radius:8px;font-size:9px;color:var(--muted);display:flex;align-items:center;justify-content:center;min-height:50px;border:1px dashed var(--border2);}
+.pg-empty{min-height:50px;}
+
+/* ══════════════════ MONTH VIEW ══════════════════ */
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.month-day-label{text-align:center;font-size:9px;font-weight:700;color:var(--muted);padding:5px 2px;letter-spacing:.05em;}
+.month-cell{min-height:64px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:5px 6px;cursor:pointer;transition:background .12s;}
+.month-cell:hover{background:var(--surface2);}
+.month-cell.other-month{opacity:.3;}
+.month-cell.is-today{border-color:var(--accent);background:var(--accent-lt);}
+.month-num{font-size:11px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.month-cell.is-today .month-num{background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.month-dots{display:flex;flex-wrap:wrap;gap:2px;}
+.month-dot{width:7px;height:7px;border-radius:2px;}
+.month-event-dot{width:6px;height:6px;border-radius:50%;background:var(--warn);}
+
+/* ══════════════════ CALENDAR / EVENTS VIEW ══════════════════ */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
+.cal-month-title{font-size:18px;font-weight:800;color:var(--text);}
+/* Add event btn — admin only */
+.add-event-btn{
+  display:none;
+  align-items:center;gap:6px;padding:7px 14px;
+  border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent-lt);color:var(--accent);
+  font-size:12px;font-weight:700;cursor:pointer;
+  transition:background .15s;
+}
+body.admin-unlocked .add-event-btn{display:flex;}
+.add-event-btn:hover{background:var(--accent);color:#fff;}
+
+.full-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:16px;}
+.full-cal-label{text-align:center;font-size:9px;font-weight:700;color:var(--muted);padding:5px 2px;letter-spacing:.05em;}
+.full-cal-cell{
+  min-height:70px;background:var(--surface);border:1px solid var(--border);
+  border-radius:9px;padding:5px 5px;cursor:pointer;transition:background .12s;
+}
+.full-cal-cell:hover{background:var(--surface2);}
+.full-cal-cell.other{opacity:.3;}
+.full-cal-cell.today{border-color:var(--accent);background:var(--accent-lt);}
+.full-cal-cell.has-event{border-color:rgba(245,158,11,0.3);}
+.cal-num{font-size:11px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.full-cal-cell.today .cal-num{background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.cal-class-dots{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:2px;}
+.cal-ev-chip{
+  font-size:8px;font-weight:600;padding:1px 4px;
+  border-radius:3px;color:#fff;margin-top:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  max-width:100%;
+}
+
+/* Events list below calendar */
+.events-section{margin-top:16px;}
+.events-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.event-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:12px 14px;margin-bottom:8px;
+  display:flex;align-items:center;gap:12px;
+}
+.event-color{width:4px;height:40px;border-radius:2px;flex-shrink:0;}
+.event-info{flex:1;min-width:0;}
+.event-name{font-size:13px;font-weight:600;color:var(--text);}
+.event-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.event-delete{
+  display:none;width:28px;height:28px;border-radius:8px;
+  border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.1);
+  color:var(--red);cursor:pointer;font-size:14px;
+  align-items:center;justify-content:center;flex-shrink:0;
+}
+body.admin-unlocked .event-delete{display:flex;}
+.no-events{font-size:13px;color:var(--muted);text-align:center;padding:24px 0;}
+
+/* Add event modal */
+.modal-overlay{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:24px 22px;max-width:360px;width:100%;box-shadow:var(--shadow2);}
+.modal-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:18px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:5px;}
+.form-input{width:100%;border:1px solid var(--border2);border-radius:10px;padding:10px 12px;background:var(--surface2);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;}
+.form-input:focus{border-color:var(--accent);}
+.color-picker-row{display:flex;gap:8px;flex-wrap:wrap;}
+.color-swatch{width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all .15s;}
+.color-swatch.selected{border-color:#fff;transform:scale(1.15);}
+.modal-actions{display:flex;gap:8px;margin-top:18px;}
+.btn-primary{flex:1;padding:11px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:600;cursor:pointer;}
+.btn-secondary{flex:1;padding:11px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;}
+
+/* ══════════════════ BOTTOM NAV ══════════════════ */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(11,15,26,0.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border2);display:flex;
+  padding:6px 0 calc(6px + var(--safe-b));
+}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border:none;background:transparent;color:var(--muted);font-size:9px;font-weight:600;cursor:pointer;transition:color .15s;-webkit-tap-highlight-color:transparent;}
+.nav-item.active{color:var(--accent);}
+
+/* ══════════════════ INSTALL BANNER ══════════════════ */
+.install-banner{position:fixed;bottom:76px;left:12px;right:12px;z-index:999;background:linear-gradient(135deg,var(--accent),#8B5CF6);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 32px rgba(91,135,255,0.4);transform:translateY(20px);opacity:0;animation:slideUp .4s .8s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes slideUp{to{transform:translateY(0);opacity:1;}}
+.install-banner.hidden{display:none;}
+.install-btn{background:#fff;color:var(--accent);border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;}
+.install-dismiss{background:transparent;border:none;color:rgba(255,255,255,.6);font-size:18px;cursor:pointer;padding:4px;line-height:1;}
+
+@media(max-width:380px){.hero-clock{font-size:18px;}.hero-day{font-size:17px;}.month-cell,.full-cal-cell{min-height:52px;}}
+@media(prefers-reduced-motion:reduce){.chip-pulse,.cc-card .now-tag{animation:none;}}
+
+/* ══════════════════ LIGHT MODE TOKENS ══════════════════ */
+body.light-mode{
+  --bg:#F0F4FF;--bg2:#E6EDFA;--surface:#FFFFFF;--surface2:#F5F8FF;--surface3:#EAF0FF;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.13);
+  --text:#0F172A;--text2:#475569;--muted:#94A3B8;
+  --accent:#3B6EF0;--accent-lt:rgba(59,110,240,0.1);
+  --shadow:0 2px 12px rgba(0,0,0,0.07);--shadow2:0 8px 32px rgba(0,0,0,0.12);
+  background-image:none;
+}
+body.light-mode header{background:rgba(240,244,255,0.92);}
+body.light-mode .bottom-nav{background:rgba(240,244,255,0.95);}
+body.light-mode #splash{background:#F0F4FF;}
+body.light-mode .splash-title{color:#0F172A;}
+body.light-mode .splash-sub{color:#64748B;}
+body.light-mode .splash-dept{color:#94A3B8;}
+body.light-mode .splash-made{color:#94A3B8;}
+body.light-mode .splash-bar-wrap{background:rgba(0,0,0,0.07);}
+body.light-mode .splash-ring{border-color:rgba(59,110,240,0.15);}
+
+/* ══════════════════ SPLASH SCREEN ══════════════════ */
+#splash{
+  position:fixed;inset:0;z-index:99999;
+  background:#0B0F1A;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;
+  transition:opacity .5s ease, transform .5s ease;
+  padding:30px;
+}
+#splash.hide{opacity:0;transform:scale(1.04);pointer-events:none;}
+
+.splash-logo-wrap{
+  position:relative;
+  width:110px;height:110px;
+  margin-bottom:28px;
+}
+.splash-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:2px solid rgba(91,135,255,0.2);
+  animation:ringPulse 2s ease-in-out infinite;
+}
+.splash-ring:nth-child(2){animation-delay:.4s;transform:scale(1.25);}
+.splash-ring:nth-child(3){animation-delay:.8s;transform:scale(1.5);}
+@keyframes ringPulse{0%,100%{opacity:.6;}50%{opacity:.1;}}
+.splash-icon{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#3B6EF0,#8B5CF6);
+  border-radius:28px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:52px;
+  box-shadow:0 8px 40px rgba(91,135,255,0.5);
+  animation:iconPop .6s .1s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes iconPop{from{opacity:0;transform:scale(.5) rotate(-10deg);}to{opacity:1;transform:scale(1) rotate(0deg);}}
+
+.splash-title{
+  font-family:'Inter',sans-serif;
+  font-size:26px;font-weight:800;color:#E8EEFF;
+  letter-spacing:-.03em;text-align:center;
+  animation:fadeUp .5s .4s both;
+}
+.splash-sub{
+  font-size:13px;color:#4B5A7A;font-weight:500;
+  text-align:center;margin-top:6px;
+  animation:fadeUp .5s .55s both;
+}
+.splash-dept{
+  font-size:11px;color:#3B5080;
+  text-align:center;margin-top:4px;
+  animation:fadeUp .5s .65s both;
+}
+.splash-bar-wrap{
+  width:140px;height:3px;
+  background:rgba(255,255,255,0.07);
+  border-radius:10px;margin-top:36px;
+  overflow:hidden;
+  animation:fadeUp .5s .7s both;
+}
+.splash-bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#3B6EF0,#8B5CF6);
+  border-radius:10px;
+  animation:barFill 1.6s .5s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes barFill{to{width:100%;}}
+.splash-made{
+  position:absolute;bottom:calc(env(safe-area-inset-bottom,0px)+24px);
+  font-size:11px;color:#2A3550;font-weight:500;
+  animation:fadeUp .5s .8s both;
+  text-align:center;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* ══════════════════ RUET WATERMARK (light mode only) ══════════════════ */
+.ruet-watermark{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:min(70vw,340px);
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  display:none;
+}
+body.light-mode .ruet-watermark{display:block;opacity:1;}
+body:not(.light-mode) .ruet-watermark{display:none;}
+
+/* ══════════════════ CREDIT BADGE ══════════════════ */
+.credit-badge{
+  position:fixed;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 76px);
+  right:14px;
+  z-index:190;
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:40px;
+  padding:7px 13px 7px 8px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);
+  cursor:pointer;
+  text-decoration:none;
+  transition:box-shadow .2s,transform .15s;
+  animation:fadeUp .5s 2.2s both;
+}
+.credit-badge:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(91,135,255,0.3);}
+.credit-av{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#3B6EF0,#8B5CF6);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;
+}
+.credit-text{display:flex;flex-direction:column;line-height:1.2;}
+.credit-text span:first-child{font-size:11px;font-weight:700;color:var(--text);}
+.credit-text span:last-child{font-size:9px;color:var(--muted);}
+.credit-badge .made-lbl{font-size:9px;color:var(--muted);position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--surface);padding:0 5px;border-radius:4px;white-space:nowrap;border:1px solid var(--border);}
+</style>
+</head>
+<body>
+
+<!-- ══════ SPLASH SCREEN ══════ -->
+<div id="splash">
+  <div class="splash-logo-wrap">
+    <div class="splash-ring"></div>
+    <div class="splash-ring"></div>
+    <div class="splash-ring"></div>
+    <div class="splash-icon">📅</div>
+  </div>
+  <div class="splash-title">CE Section B</div>
+  <div class="splash-sub">Class Calendar · RUET</div>
+  <div class="splash-dept">Dept. of Civil Engineering · 2nd Year · 2024 Series</div>
+  <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
+  <div class="splash-made">Made by Wasiq Ahmad · CE 2400099</div>
+</div>
+
+<!-- ══════ RUET WATERMARK (light mode only) ══════ -->
+<div class="ruet-watermark" id="ruetWatermark">
+  <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" opacity="0.045">
+    <circle cx="200" cy="200" r="195" fill="none" stroke="#1a3a7a" stroke-width="6"/>
+    <circle cx="200" cy="200" r="175" fill="none" stroke="#1a3a7a" stroke-width="2"/>
+    <!-- Gear / cog shape -->
+    <g transform="translate(200,200)">
+      <circle r="60" fill="none" stroke="#1a3a7a" stroke-width="8"/>
+      <circle r="30" fill="#1a3a7a"/>
+      <!-- Teeth -->
+      <g fill="#1a3a7a">
+        <rect x="-10" y="-80" width="20" height="24" rx="4"/>
+        <rect x="-10" y="56" width="20" height="24" rx="4"/>
+        <rect x="-80" y="-10" width="24" height="20" rx="4"/>
+        <rect x="56" y="-10" width="24" height="20" rx="4"/>
+        <rect x="-62" y="-62" width="20" height="20" rx="4" transform="rotate(45 -52 -52)"/>
+        <rect x="42" y="-62" width="20" height="20" rx="4" transform="rotate(-45 52 -52)"/>
+        <rect x="-62" y="42" width="20" height="20" rx="4" transform="rotate(-45 -52 52)"/>
+        <rect x="42" y="42" width="20" height="20" rx="4" transform="rotate(45 52 52)"/>
+      </g>
+    </g>
+    <!-- Book shape -->
+    <rect x="140" y="230" width="120" height="80" rx="6" fill="#1a3a7a"/>
+    <rect x="145" y="235" width="52" height="70" rx="4" fill="#f0f4ff"/>
+    <rect x="203" y="235" width="52" height="70" rx="4" fill="#f0f4ff"/>
+    <rect x="197" y="233" width="6" height="74" rx="3" fill="#1a3a7a"/>
+    <!-- RUET text arc simulation via lines -->
+    <text x="200" y="90" font-size="18" font-weight="800" fill="#1a3a7a" text-anchor="middle" font-family="serif" letter-spacing="3">RUET</text>
+    <text x="200" y="115" font-size="10" font-weight="600" fill="#1a3a7a" text-anchor="middle" font-family="serif" letter-spacing="1">RAJSHAHI UNIVERSITY OF</text>
+    <text x="200" y="130" font-size="10" font-weight="600" fill="#1a3a7a" text-anchor="middle" font-family="serif" letter-spacing="1">ENGINEERING &amp; TECHNOLOGY</text>
+    <text x="200" y="345" font-size="9" fill="#1a3a7a" text-anchor="middle" font-family="serif" letter-spacing="2">EST. 1964</text>
+  </svg>
+</div>
+
+<!-- ══════ CREDIT BADGE ══════ -->
+<div class="credit-badge" onclick="openSettings()">
+  <span class="made-lbl">Made by</span>
+  <div class="credit-av">W</div>
+  <div class="credit-text">
+    <span>Wasiq Ahmad</span>
+    <span>CE 2400099 · RUET</span>
+  </div>
+</div>
+
+<!-- ══════ PIN OVERLAY ══════ -->
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-box">
+    <div class="pin-logo">🔐</div>
+    <div class="pin-title">Admin Access</div>
+    <div class="pin-sub">Enter your PIN to unlock editing</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="pin-numpad">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key zero" onclick="pinKey('0')">0</button>
+      <button class="pin-key del" onclick="pinDel()">⌫</button>
+    </div>
+    <button class="pin-cancel" onclick="closePinOverlay()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════ ADD EVENT MODAL ══════ -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Add Event</div>
+    <div class="form-group">
+      <label class="form-label">Event Title</label>
+      <input class="form-input" id="evTitle" placeholder="e.g. CT Exam — CE 2201" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-input" type="date" id="evDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Note (optional)</label>
+      <input class="form-input" id="evNote" placeholder="e.g. Chapter 1–4, Room 2302">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color</label>
+      <div class="color-picker-row" id="colorPicker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeEventModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PANEL BACKDROP ══════ -->
+<div class="panel-backdrop" id="panelBackdrop" onclick="closePanel()"></div>
+
+<!-- ══════ SETTINGS PANEL ══════ -->
+<aside class="panel" id="settingsPanel">
+  <div class="panel-head">
+    <span class="panel-title">Settings</span>
+    <button class="panel-close" onclick="closePanel()">✕</button>
+  </div>
+
+  <div style="padding:16px 18px 0;">
+    <div class="profile-card">
+      <div class="profile-avatar">W</div>
+      <div class="profile-name">Wasiq Ahmad</div>
+      <div class="profile-id">CE 2400099</div>
+      <div class="profile-dept">Dept. of Civil Engineering · RUET<br>2nd Year · Section B · 2024 Series</div>
+      <div class="admin-status locked" id="adminStatus">🔒 View Only</div>
+    </div>
+  </div>
+
+  <div class="panel-divider" style="margin-top:8px;"></div>
+  <div class="panel-section">Appearance</div>
+  <div class="panel-row">
+    <div class="panel-row-left">
+      <div class="panel-row-label">Dark mode</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:1px;">Light mode shows RUET watermark</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="darkModeToggle" checked onchange="toggleDarkMode(this.checked)">
+      <div class="toggle-track"></div>
+      <div class="toggle-thumb"></div>
+    </label>
+  </div>
+
+  <div class="panel-divider"></div>
+  <div class="panel-section">Class Layout</div>
+  <div class="chip-row">
+    <div class="chip-opt active" id="chip-compact" onclick="setLayout('compact')">Compact</div>
+    <div class="chip-opt" id="chip-period" onclick="setLayout('period')">Period grid</div>
+  </div>
+
+  <!-- ADMIN ONLY sections -->
+  <div class="admin-only">
+    <div class="panel-divider"></div>
+    <div class="panel-section">Exam Countdown</div>
+    <div class="panel-row">
+      <div class="panel-row-left"><div class="panel-row-label">Show countdown</div></div>
+      <label class="toggle"><input type="checkbox" id="countdownToggle" onchange="updateCountdown()"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+    </div>
+    <div class="chip-row">
+      <div class="chip-opt active" id="chip-ct" onclick="setExamType('ct')">CT</div>
+      <div class="chip-opt" id="chip-final" onclick="setExamType('final')">Final</div>
+    </div>
+    <div class="panel-row" style="border-top:1px solid var(--border);">
+      <div class="panel-row-left"><div class="panel-row-label" style="font-size:12px;">CT date</div></div>
+      <input type="date" id="ctDate" onchange="saveSettings();updateCountdown()" style="width:135px;">
+    </div>
+    <div class="panel-row">
+      <div class="panel-row-left"><div class="panel-row-label" style="font-size:12px;">Final date</div></div>
+      <input type="date" id="finalDate" onchange="saveSettings();updateCountdown()" style="width:135px;">
+    </div>
+
+    <div class="panel-divider"></div>
+    <div class="panel-section">Change PIN</div>
+    <div class="panel-row">
+      <div class="panel-row-left"><div class="panel-row-label" style="font-size:12px;">New 4-digit PIN</div></div>
+      <input type="password" id="newPinInput" placeholder="••••" maxlength="4" style="width:90px;text-align:center;letter-spacing:6px;">
+    </div>
+    <div style="padding:0 18px 12px;">
+      <button class="panel-btn" style="margin:0;" onclick="changePin()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Update PIN
+      </button>
+    </div>
+
+    <div class="panel-divider"></div>
+    <div class="panel-section">Data</div>
+    <button class="panel-btn" onclick="saveBackup()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Save backup
+    </button>
+    <button class="panel-btn" onclick="document.getElementById('backupFile').click()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Load backup
+    </button>
+    <input type="file" id="backupFile" accept=".json" style="display:none" onchange="loadBackup(event)">
+  </div>
+
+  <div class="panel-divider"></div>
+  <a class="panel-btn" href="https://github.com/wasiqahmad-ce/ruet-ce-schedule" target="_blank" rel="noopener" style="text-decoration:none;color:var(--text);margin-bottom:8px;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+    View on GitHub
+  </a>
+  <div style="height:calc(var(--safe-b) + 70px);"></div>
+</aside>
+
+<!-- ══════ SEARCH ══════ -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg width="16" height="16" fill="none" stroke="var(--muted)" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="searchInput" placeholder="Search classes, teachers…" oninput="doSearch(this.value)" autocomplete="off">
+      <button class="icon-btn" onclick="closeSearch()" style="width:28px;height:28px;border-radius:7px;">✕</button>
+    </div>
+    <div class="search-results" id="searchResults"><div class="search-empty">Start typing to search</div></div>
+  </div>
+</div>
+
+<!-- ══════ HEADER ══════ -->
+<header>
+  <div class="header-inner">
+    <div class="nav-row">
+      <button class="icon-btn" onclick="navigate(-1)">&#8249;</button>
+      <button class="today-btn" onclick="goToday()">Today</button>
+      <button class="icon-btn" onclick="navigate(1)">&#8250;</button>
+    </div>
+    <div class="header-brand">
+      <div class="header-title">CE Section B</div>
+      <div class="header-sub">RUET · Even Semester 2024</div>
+    </div>
+    <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+      <div class="view-seg">
+        <button id="vb-week" class="active" onclick="setCalView('week')">Week</button>
+        <button id="vb-month" onclick="setCalView('month')">Month</button>
+        <button id="vb-calendar" onclick="setCalView('calendar')">Cal</button>
+      </div>
+      <button class="icon-btn" onclick="openSearch()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <!-- Lock btn (admin only) -->
+      <button class="lock-btn" onclick="lockAdmin()" title="Lock admin">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </button>
+      <button class="settings-btn" onclick="openSettings()" title="Settings">
+        <div class="admin-badge"></div>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════ MAIN ══════ -->
+<main>
+  <div class="today-hero">
+    <div><div class="hero-day" id="heroDayName">—</div><div class="hero-date" id="heroDate">—</div></div>
+    <div class="hero-clock" id="heroClock">—</div>
+    <div class="hero-chip" id="heroChip" style="display:none;"></div>
+  </div>
+
+  <div class="countdown-bar hidden" id="countdownBar">
+    <div>
+      <div class="cd-label" id="cdLabel">Days until CT</div>
+      <div class="cd-title" id="cdTitle">Class Test</div>
+    </div>
+    <div>
+      <div class="cd-days" id="cdDays">—</div>
+      <div class="cd-days-label">days left</div>
+    </div>
+  </div>
+
+  <!-- Week -->
+  <div id="view-week" class="visible">
+    <div class="view-label" id="weekLabel">This Week</div>
+    <div id="week-compact"></div>
+    <div id="week-period" class="period-grid" style="display:none;"></div>
+  </div>
+
+  <!-- Month -->
+  <div id="view-month">
+    <div class="view-label" id="monthLabel"></div>
+    <div class="month-grid" id="monthGrid"></div>
+  </div>
+
+  <!-- Calendar + Events -->
+  <div id="view-calendar">
+    <div class="cal-header">
+      <div class="cal-month-title" id="calTitle">—</div>
+      <button class="add-event-btn" onclick="openEventModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Event
+      </button>
+    </div>
+    <div class="full-cal-grid" id="fullCalGrid"></div>
+    <div class="events-section">
+      <div class="events-title">
+        <span id="eventsListTitle">Upcoming Events</span>
+      </div>
+      <div id="eventsList"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════ BOTTOM NAV ══════ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-week" onclick="setCalView('week')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Week
+  </button>
+  <button class="nav-item" id="nav-month" onclick="setCalView('month')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Month
+  </button>
+  <button class="nav-item" id="nav-calendar" onclick="setCalView('calendar')">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/></svg>
+    Events
+  </button>
+  <button class="nav-item" id="nav-search" onclick="openSearch()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Search
+  </button>
+  <button class="nav-item" id="nav-settings" onclick="openSettings()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<!-- Install banner -->
+<div class="install-banner hidden" id="installBanner">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:24px;">📲</span>
+    <div><div style="font-size:12px;font-weight:700;color:#fff;">Install App</div><div style="font-size:10px;color:rgba(255,255,255,.75);">Works offline on your phone</div></div>
+  </div>
+  <button class="install-btn" id="installBtn">Install</button>
+  <button class="install-dismiss" id="dismissBtn">✕</button>
+</div>
+
+<script>
+/* ═══════════════════ SCHEDULE DATA ═══════════════════ */
+const PERIODS=[
+  {id:1,time:'8:00–8:50',start:480,end:530},
+  {id:2,time:'8:50–9:40',start:530,end:580},
+  {id:3,time:'9:40–10:30',start:580,end:630},
+  {id:'tiffin',time:'10:30–10:50',start:630,end:650,isBreak:true},
+  {id:4,time:'10:50–11:40',start:650,end:700},
+  {id:5,time:'11:40–12:30',start:700,end:750},
+  {id:6,time:'12:30–1:20',start:750,end:800},
+  {id:'lunch',time:'1:20–2:30',start:800,end:870,isBreak:true},
+  {id:7,time:'2:30–3:20',start:870,end:920},
+  {id:8,time:'3:20–4:10',start:920,end:970},
+  {id:9,time:'4:10–5:00',start:970,end:1020},
+];
+const COURSES={
+  'CE 2201':{name:'Mechanics of Solids',color:'#5B8FF9'},
+  'CE 2202':{name:'Python',color:'#2DD4BF'},
+  'CE 2203':{name:'Engineering Geology',color:'#FBBF24'},
+  'CE 2213':{name:'Engineer Mechanics',color:'#F87171'},
+  'CE 2214':{name:'Structural Analysis I',color:'#A78BFA'},
+  'CE 2220':{name:'Environmental Engg.',color:'#FB923C'},
+  'CE 2252':{name:'CE Drawing',color:'#34D399'},
+  'Math 2201':{name:'Mathematics III',color:'#60A5FA'},
+  'Hum 2201':{name:'Economics',color:'#F472B6'},
+};
+const SCHEDULE=[
+  {day:'Saturday',period:2,course:'Math 2201',teachers:'MNS',room:'2302'},
+  {day:'Saturday',period:3,course:'Hum 2201',teachers:'KF',room:'2302'},
+  {day:'Saturday',period:4,course:'CE 2202',teachers:'ST/SRP/ASD',room:'2302',span:3},
+  {day:'Saturday',period:7,course:'CE 2213',teachers:'MZI',room:'2302'},
+  {day:'Sunday',period:2,course:'CE 2214',teachers:'MRA',room:'2302',span:2},
+  {day:'Sunday',period:4,course:'CE 2201',teachers:'MRI',room:'2302'},
+  {day:'Sunday',period:6,course:'CE 2203',teachers:'KZ(1)',room:'2302'},
+  {day:'Monday',period:2,course:'CE 2252',teachers:'MNB/MAW/SH',room:'2302',span:2},
+  {day:'Monday',period:4,course:'Math 2201',teachers:'MAH',room:'2302'},
+  {day:'Monday',period:5,course:'CE 2213',teachers:'MZI',room:'2302'},
+  {day:'Monday',period:6,course:'CE 2201',teachers:'MRI',room:'2302'},
+  {day:'Tuesday',period:4,course:'Hum 2201',teachers:'MMP',room:'2302'},
+  {day:'Tuesday',period:5,course:'CE 2213',teachers:'MKZ',room:'2302'},
+  {day:'Tuesday',period:6,course:'CE 2201',teachers:'ST',room:'2302'},
+  {day:'Tuesday',period:7,course:'CE 2220',teachers:'ASMZH/MDA/ASD',room:'2302',span:3},
+  {day:'Wednesday',period:4,course:'CE 2201',teachers:'ST',room:'2302'},
+  {day:'Wednesday',period:5,course:'Math 2201',teachers:'MAH',room:'2302'},
+  {day:'Wednesday',period:6,course:'CE 2203',teachers:'BR',room:'2302'},
+];
+const DAYS_BD=['Saturday','Sunday','Monday','Tuesday','Wednesday'];
+const JS2BD={6:'Saturday',0:'Sunday',1:'Monday',2:'Tuesday',3:'Wednesday'};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAY_ABBR=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const EVENT_COLORS=['#F87171','#FB923C','#FBBF24','#34D399','#5B8FF9','#A78BFA','#F472B6','#2DD4BF'];
+
+/* ═══════════════════ STATE ═══════════════════ */
+let calView='week', layout='compact', examType='ct', viewDate=new Date();
+let adminUnlocked=false;
+let pinBuffer='';
+let events=[];
+let selectedColor=EVENT_COLORS[0];
+let editingEventId=null;
+
+/* ═══════════════════ PIN / AUTH ═══════════════════ */
+function getPin(){try{return localStorage.getItem('ce_pin')||'2400';}catch{return'2400';}}
+
+function openSettings(){
+  if(adminUnlocked){openPanel();}
+  else{openPinOverlay();}
+}
+
+function openPinOverlay(){
+  pinBuffer='';updatePinDots();
+  document.getElementById('pinError').textContent='';
+  document.getElementById('pinOverlay').classList.add('open');
+}
+function closePinOverlay(){document.getElementById('pinOverlay').classList.remove('open');pinBuffer='';}
+
+function pinKey(d){
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=d;updatePinDots();
+  if(pinBuffer.length===4)setTimeout(checkPin,80);
+}
+function pinDel(){pinBuffer=pinBuffer.slice(0,-1);updatePinDots();document.getElementById('pinError').textContent='';}
+
+function updatePinDots(){
+  for(let i=0;i<4;i++){
+    const dot=document.getElementById('pd'+i);
+    dot.classList.toggle('filled',i<pinBuffer.length);
+    dot.classList.remove('error');
+  }
+}
+
+function checkPin(){
+  if(pinBuffer===getPin()){
+    closePinOverlay();
+    adminUnlocked=true;
+    document.body.classList.add('admin-unlocked');
+    document.getElementById('adminStatus').textContent='✅ Admin Mode';
+    document.getElementById('adminStatus').classList.remove('locked');
+    openPanel();
+  }else{
+    for(let i=0;i<4;i++)document.getElementById('pd'+i).classList.add('error');
+    document.getElementById('pinError').textContent='Wrong PIN. Try again.';
+    setTimeout(()=>{pinBuffer='';updatePinDots();},700);
+  }
+}
+
+function lockAdmin(){
+  adminUnlocked=false;
+  document.body.classList.remove('admin-unlocked');
+  document.getElementById('adminStatus').textContent='🔒 View Only';
+  document.getElementById('adminStatus').classList.add('locked');
+  closePanel();
+}
+
+function changePin(){
+  const np=document.getElementById('newPinInput').value.trim();
+  if(!/^\d{4}$/.test(np)){alert('PIN must be exactly 4 digits.');return;}
+  try{localStorage.setItem('ce_pin',np);}catch{}
+  document.getElementById('newPinInput').value='';
+  alert('PIN updated successfully!');
+}
+
+/* ═══════════════════ HELPERS ═══════════════════ */
+const nowMins=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+const todayBD=()=>JS2BD[new Date().getDay()]||null;
+const getPObj=id=>PERIODS.find(p=>p.id===id);
+const getClasses=day=>SCHEDULE.filter(c=>c.day===day);
+function spanTime(cls){
+  const p=getPObj(cls.period);if(!p)return'';
+  if(cls.span>1){const ep=getPObj(cls.period+cls.span-1);return p.time.split('–')[0]+'–'+(ep?ep.time.split('–')[1]:'');}
+  return p.time;
+}
+function formatDate(str){
+  const d=new Date(str+'T00:00:00');
+  return`${DAY_ABBR[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function dateKey(y,m,d){return`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+
+/* ═══════════════════ EVENTS (localStorage) ═══════════════════ */
+function loadEvents(){try{events=JSON.parse(localStorage.getItem('ce_events')||'[]');}catch{events=[];}}
+function saveEvents(){try{localStorage.setItem('ce_events',JSON.stringify(events));}catch{}}
+function getEventsForDate(key){return events.filter(e=>e.date===key);}
+
+/* ═══════════════════ ADD EVENT MODAL ═══════════════════ */
+function buildColorPicker(){
+  const row=document.getElementById('colorPicker');
+  row.innerHTML=EVENT_COLORS.map(c=>`<div class="color-swatch${c===selectedColor?' selected':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`).join('');
+}
+function pickColor(c){
+  selectedColor=c;
+  document.querySelectorAll('.color-swatch').forEach(s=>s.classList.toggle('selected',s.style.background===c||s.style.backgroundColor===c));
+  buildColorPicker();
+}
+function openEventModal(dateStr){
+  editingEventId=null;
+  document.getElementById('modalTitle').textContent='Add Event';
+  document.getElementById('evTitle').value='';
+  document.getElementById('evNote').value='';
+  document.getElementById('evDate').value=dateStr||new Date().toISOString().slice(0,10);
+  selectedColor=EVENT_COLORS[0];
+  buildColorPicker();
+  document.getElementById('eventModal').classList.add('open');
+}
+function closeEventModal(){document.getElementById('eventModal').classList.remove('open');}
+function saveEvent(){
+  const title=document.getElementById('evTitle').value.trim();
+  const date=document.getElementById('evDate').value;
+  const note=document.getElementById('evNote').value.trim();
+  if(!title||!date){alert('Title and date are required.');return;}
+  if(editingEventId){
+    const idx=events.findIndex(e=>e.id===editingEventId);
+    if(idx>-1)events[idx]={...events[idx],title,date,note,color:selectedColor};
+  }else{
+    events.push({id:Date.now().toString(),title,date,note,color:selectedColor});
+  }
+  events.sort((a,b)=>a.date.localeCompare(b.date));
+  saveEvents();
+  closeEventModal();
+  if(calView==='calendar')renderCalendarView();
+}
+function deleteEvent(id){
+  if(!adminUnlocked)return;
+  if(!confirm('Delete this event?'))return;
+  events=events.filter(e=>e.id!==id);
+  saveEvents();
+  renderCalendarView();
+}
+
+/* ═══════════════════ CLOCK ═══════════════════ */
+function tickClock(){
+  const d=new Date();let h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+  const ap=h>=12?'PM':'AM';h=h%12||12;
+  document.getElementById('heroClock').textContent=`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ap}`;
+}
+setInterval(tickClock,1000);tickClock();
+
+/* ═══════════════════ HERO ═══════════════════ */
+function renderHero(){
+  const today=todayBD(),d=new Date();
+  document.getElementById('heroDayName').textContent=today||'No Classes Today';
+  document.getElementById('heroDate').textContent=`${DAY_ABBR[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const chip=document.getElementById('heroChip');
+  if(!today){chip.style.display='none';return;}
+  const nm=nowMins(),cp=PERIODS.find(p=>!p.isBreak&&nm>=p.start&&nm<p.end)?.id||null;
+  const classes=getClasses(today).sort((a,b)=>a.period-b.period);
+  const cur=classes.find(c=>c.period===cp);
+  const nxt=!cur?classes.find(c=>{const p=getPObj(c.period);return p&&p.start>nm;}):null;
+  const target=cur||nxt;
+  if(!target){chip.style.display='flex';chip.style.borderLeftColor='var(--muted)';chip.innerHTML=`<div style="font-size:13px;color:var(--muted)">All classes done for today ✅</div>`;return;}
+  const co=COURSES[target.course]||{name:target.course,color:'#888'};
+  chip.style.display='flex';chip.style.borderLeftColor=co.color;
+  chip.innerHTML=`<div class="chip-pulse" style="background:${co.color}"></div><div><div class="chip-label">${cur?'In Progress':'Next Up'}</div><div class="chip-name" style="color:${co.color}">${target.course} · ${co.name}</div><div class="chip-time">${spanTime(target)} · Room ${target.room} · ${target.teachers}</div></div>`;
+}
+
+/* ═══════════════════ COUNTDOWN ═══════════════════ */
+function updateCountdown(){
+  saveSettings();
+  const show=document.getElementById('countdownToggle').checked;
+  const bar=document.getElementById('countdownBar');
+  if(!show){bar.classList.add('hidden');return;}
+  const ds=examType==='ct'?document.getElementById('ctDate').value:document.getElementById('finalDate').value;
+  if(!ds){bar.classList.add('hidden');return;}
+  const diff=Math.ceil((new Date(ds)-new Date().setHours(0,0,0,0))/86400000);
+  if(diff<0){bar.classList.add('hidden');return;}
+  bar.classList.remove('hidden');
+  document.getElementById('cdLabel').textContent=examType==='ct'?'Days until Class Test':'Days until Final Exam';
+  document.getElementById('cdTitle').textContent=examType==='ct'?'Class Test (CT)':'Semester Final Exam';
+  document.getElementById('cdDays').textContent=diff;
+}
+function setExamType(t){examType=t;document.getElementById('chip-ct').classList.toggle('active',t==='ct');document.getElementById('chip-final').classList.toggle('active',t==='final');updateCountdown();}
+
+/* ═══════════════════ COMPACT WEEK ═══════════════════ */
+function renderCompact(){
+  const container=document.getElementById('week-compact');
+  const today=todayBD(),nm=nowMins(),cp=PERIODS.find(p=>!p.isBreak&&nm>=p.start&&nm<p.end)?.id||null;
+  container.innerHTML=DAYS_BD.map(day=>{
+    const classes=getClasses(day).sort((a,b)=>a.period-b.period),isToday=day===today;
+    let slots='',seen=new Set();
+    classes.forEach(cls=>{
+      if(seen.has(cls.period))return;
+      if(cls.period>=4&&!seen.has('t')){slots+=`<div class="break-card"><span>☕</span><span>10:30–10:50</span></div>`;seen.add('t');}
+      if(cls.period>=7&&!seen.has('l')){slots+=`<div class="break-card"><span>🕌</span><span>1:20–2:30</span></div>`;seen.add('l');}
+      const isnow=isToday&&cls.period===cp,co=COURSES[cls.course]||{name:cls.course,color:'#888'};
+      slots+=`<div class="cc-card${isnow?' is-now':''}" style="border-top-color:${co.color}">${isnow?'<span class="now-tag">NOW</span>':''}<div class="cc-code" style="color:${co.color}">${cls.course}</div><div class="cc-name">${co.name}</div><div class="cc-teacher">${cls.teachers}</div><div class="cc-time">🕐 ${spanTime(cls)}</div><div class="cc-room">Room ${cls.room}</div></div>`;
+      for(let i=0;i<(cls.span||1);i++)seen.add(cls.period+i);
+    });
+    return`<div class="wc-day${isToday?' is-today':''}"><div class="wc-day-head"><div class="wc-day-name">${day}${isToday?'<span class="today-pill">Today</span>':''}</div><div class="wc-day-count">${classes.length} class${classes.length!==1?'es':''}</div></div><div class="wc-slots">${slots||'<span style="font-size:12px;color:var(--muted);padding:4px 2px">No classes</span>'}</div></div>`;
+  }).join('');
+}
+
+/* ═══════════════════ PERIOD VIEW ═══════════════════ */
+function renderPeriod(){
+  const container=document.getElementById('week-period');
+  const today=todayBD(),nm=nowMins(),cp=PERIODS.find(p=>!p.isBreak&&nm>=p.start&&nm<p.end)?.id||null;
+  const cols=[{id:1,label:'P1<br>8:00'},{id:2,label:'P2<br>8:50'},{id:3,label:'P3<br>9:40'},{id:'tiffin',label:'Break',isBreak:true},{id:4,label:'P4<br>10:50'},{id:5,label:'P5<br>11:40'},{id:6,label:'P6<br>12:30'},{id:'lunch',label:'Break',isBreak:true},{id:7,label:'P7<br>2:30'},{id:8,label:'P8<br>3:20'},{id:9,label:'P9<br>4:10'}];
+  let html=`<table class="pg-table"><thead><tr><th>Day</th>`;
+  cols.forEach(c=>{html+=`<th>${c.label}</th>`;});
+  html+=`</tr></thead><tbody>`;
+  DAYS_BD.forEach(day=>{
+    const classes=getClasses(day),isToday=day===today;
+    const lookup={},spanned=new Set();
+    classes.forEach(c=>{lookup[c.period]=c;if(c.span>1)for(let i=1;i<c.span;i++)spanned.add(c.period+i);});
+    html+=`<tr class="${isToday?'is-today':''}"><td>${day}</td>`;
+    cols.forEach(col=>{
+      if(col.isBreak){html+=`<td><div class="pg-break">${col.id==='tiffin'?'☕':'🕌'}</div></td>`;return;}
+      if(spanned.has(col.id)){html+=`<td></td>`;return;}
+      const cls=lookup[col.id];
+      if(!cls){html+=`<td><div class="pg-empty"></div></td>`;return;}
+      const co=COURSES[cls.course]||{name:cls.course,color:'#888'},isnow=isToday&&cls.period===cp;
+      html+=`<td colspan="${cls.span||1}"><div class="pg-cell" style="border-left-color:${co.color};${isnow?'box-shadow:0 0 0 1.5px var(--accent)':''}"><div class="pg-code" style="color:${co.color}">${cls.course}</div><div class="pg-name">${co.name}</div><div class="pg-teacher">${cls.teachers}</div></div></td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+=`</tbody></table>`;
+  container.innerHTML=html;
+}
+
+/* ═══════════════════ MONTH VIEW ═══════════════════ */
+function renderMonth(){
+  const y=viewDate.getFullYear(),m=viewDate.getMonth();
+  document.getElementById('monthLabel').textContent=`${MONTHS[m]} ${y}`;
+  const firstDay=new Date(y,m,1).getDay(),daysInMonth=new Date(y,m+1,0).getDate();
+  const today=new Date(),tdN=today.getDate(),tdM=today.getMonth(),tdY=today.getFullYear();
+  const bdMap={6:'Saturday',0:'Sunday',1:'Monday',2:'Tuesday',3:'Wednesday'};
+  let html='';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>{html+=`<div class="month-day-label">${d}</div>`;});
+  for(let i=0;i<firstDay;i++){html+=`<div class="month-cell other-month"><div class="month-num">${new Date(y,m,0).getDate()-firstDay+i+1}</div></div>`;}
+  for(let d=1;d<=daysInMonth;d++){
+    const jsDay=new Date(y,m,d).getDay(),bdDay=bdMap[jsDay];
+    const isToday=d===tdN&&m===tdM&&y===tdY;
+    const classes=bdDay?getClasses(bdDay):[];
+    const ev=getEventsForDate(dateKey(y,m,d));
+    const dots=classes.map(c=>{const co=COURSES[c.course]||{color:'#888'};return`<div class="month-dot" style="background:${co.color}"></div>`;}).join('');
+    const evDots=ev.map(e=>`<div class="month-event-dot" style="background:${e.color}"></div>`).join('');
+    const numEl=isToday?`<div class="month-num"><div style="background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;">${d}</div></div>`:`<div class="month-num">${d}</div>`;
+    html+=`<div class="month-cell${isToday?' is-today':''}${classes.length?' has-class':''}${ev.length?' has-event':''}">${numEl}<div class="month-dots">${dots}${evDots}</div></div>`;
+  }
+  const lastDay=new Date(y,m,daysInMonth).getDay();
+  for(let i=1;i<7-lastDay;i++){html+=`<div class="month-cell other-month"><div class="month-num">${i}</div></div>`;}
+  document.getElementById('monthGrid').innerHTML=html;
+}
+
+/* ═══════════════════ CALENDAR + EVENTS VIEW ═══════════════════ */
+function renderCalendarView(){
+  const y=viewDate.getFullYear(),m=viewDate.getMonth();
+  document.getElementById('calTitle').textContent=`${MONTHS[m]} ${y}`;
+  const firstDay=new Date(y,m,1).getDay(),daysInMonth=new Date(y,m+1,0).getDate();
+  const today=new Date(),tdN=today.getDate(),tdM=today.getMonth(),tdY=today.getFullYear();
+  const bdMap={6:'Saturday',0:'Sunday',1:'Monday',2:'Tuesday',3:'Wednesday'};
+
+  let html='';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>{html+=`<div class="full-cal-label">${d}</div>`;});
+  for(let i=0;i<firstDay;i++){html+=`<div class="full-cal-cell other"><div class="cal-num">${new Date(y,m,0).getDate()-firstDay+i+1}</div></div>`;}
+  for(let d=1;d<=daysInMonth;d++){
+    const dk=dateKey(y,m,d);
+    const jsDay=new Date(y,m,d).getDay(),bdDay=bdMap[jsDay];
+    const isToday=d===tdN&&m===tdM&&y===tdY;
+    const classes=bdDay?getClasses(bdDay):[];
+    const ev=getEventsForDate(dk);
+    const numEl=isToday?`<div class="cal-num"><div style="background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;">${d}</div></div>`:`<div class="cal-num">${d}</div>`;
+    const classDots=`<div class="cal-class-dots">${classes.map(c=>`<div style="width:5px;height:5px;border-radius:1px;background:${COURSES[c.course]?.color||'#888'}"></div>`).join('')}</div>`;
+    const evChips=ev.map(e=>`<div class="cal-ev-chip" style="background:${e.color}">${e.title}</div>`).join('');
+    const addBtn=adminUnlocked?`onclick="openEventModal('${dk}')"`:`` ;
+    html+=`<div class="full-cal-cell${isToday?' today':''}${ev.length?' has-event':''}" ${addBtn}>${numEl}${classDots}${evChips}</div>`;
+  }
+  const lastDay=new Date(y,m,daysInMonth).getDay();
+  for(let i=1;i<7-lastDay;i++){html+=`<div class="full-cal-cell other"><div class="cal-num">${i}</div></div>`;}
+  document.getElementById('fullCalGrid').innerHTML=html;
+
+  // Events list
+  const upcoming=events.filter(e=>{const d=new Date(e.date+'T00:00:00');const now=new Date();now.setHours(0,0,0,0);return d>=now;}).slice(0,20);
+  document.getElementById('eventsListTitle').textContent=upcoming.length?`Upcoming Events (${upcoming.length})`:'Upcoming Events';
+  if(!upcoming.length){document.getElementById('eventsList').innerHTML=`<div class="no-events">${adminUnlocked?'Tap a date on the calendar to add an event 👆':'No upcoming events'}</div>`;return;}
+  document.getElementById('eventsList').innerHTML=upcoming.map(e=>`
+    <div class="event-item">
+      <div class="event-color" style="background:${e.color}"></div>
+      <div class="event-info">
+        <div class="event-name">${e.title}</div>
+        <div class="event-meta">📅 ${formatDate(e.date)}${e.note?` · ${e.note}`:''}</div>
+      </div>
+      <button class="event-delete" onclick="deleteEvent('${e.id}')">🗑</button>
+    </div>`).join('');
+}
+
+/* ═══════════════════ SEARCH ═══════════════════ */
+function openSearch(){document.getElementById('searchOverlay').classList.add('open');setTimeout(()=>document.getElementById('searchInput').focus(),100);}
+function closeSearch(){document.getElementById('searchOverlay').classList.remove('open');document.getElementById('searchInput').value='';document.getElementById('searchResults').innerHTML='<div class="search-empty">Start typing to search</div>';}
+function doSearch(q){
+  q=q.trim().toLowerCase();
+  const res=document.getElementById('searchResults');
+  if(!q){res.innerHTML='<div class="search-empty">Start typing to search</div>';return;}
+  const hits=SCHEDULE.filter(c=>c.course.toLowerCase().includes(q)||(COURSES[c.course]?.name||'').toLowerCase().includes(q)||c.day.toLowerCase().includes(q)||c.teachers.toLowerCase().includes(q));
+  if(!hits.length){res.innerHTML='<div class="search-empty">No results</div>';return;}
+  res.innerHTML=hits.map(c=>{const co=COURSES[c.course]||{name:c.course,color:'#888'};return`<div class="search-item"><div class="search-dot" style="background:${co.color}"></div><div><div class="search-item-name">${c.course} · ${co.name}</div><div class="search-item-sub">${c.day} · ${spanTime(c)} · ${c.teachers} · Room ${c.room}</div></div></div>`;}).join('');
+}
+document.getElementById('searchOverlay').addEventListener('click',function(e){if(e.target===this)closeSearch();});
+
+/* ═══════════════════ PANEL ═══════════════════ */
+function openPanel(){document.getElementById('settingsPanel').classList.add('open');document.getElementById('panelBackdrop').classList.add('open');}
+function closePanel(){document.getElementById('settingsPanel').classList.remove('open');document.getElementById('panelBackdrop').classList.remove('open');}
+
+/* ═══════════════════ LAYOUT ═══════════════════ */
+function setLayout(l){
+  layout=l;saveSettings();
+  document.getElementById('chip-compact').classList.toggle('active',l==='compact');
+  document.getElementById('chip-period').classList.toggle('active',l==='period');
+  document.getElementById('week-compact').style.display=l==='compact'?'block':'none';
+  document.getElementById('week-period').style.display=l==='period'?'block':'none';
+  if(l==='period')renderPeriod();else renderCompact();
+}
+
+/* ═══════════════════ VIEW / NAV ═══════════════════ */
+function setCalView(v){
+  calView=v;
+  ['week','month','calendar'].forEach(n=>{document.getElementById('view-'+n).classList.toggle('visible',n===v);});
+  document.getElementById('vb-week').classList.toggle('active',v==='week');
+  document.getElementById('vb-month').classList.toggle('active',v==='month');
+  document.getElementById('vb-calendar').classList.toggle('active',v==='calendar');
+  ['week','month','calendar','search','settings'].forEach(n=>document.getElementById('nav-'+n)?.classList.toggle('active',n===v));
+  if(v==='month')renderMonth();
+  if(v==='calendar')renderCalendarView();
+}
+function navigate(dir){
+  viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+dir,1);
+  if(calView==='month')renderMonth();
+  if(calView==='calendar')renderCalendarView();
+}
+function goToday(){
+  viewDate=new Date();
+  if(calView==='month')renderMonth();
+  if(calView==='calendar')renderCalendarView();
+  document.querySelector('.wc-day.is-today')?.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ═══════════════════ SETTINGS PERSIST ═══════════════════ */
+/* ═══════════════════ DARK / LIGHT MODE ═══════════════════ */
+function toggleDarkMode(isDark){
+  document.body.classList.toggle('light-mode',!isDark);
+  // update meta theme-color
+  document.querySelector('meta[name="theme-color"]').content = isDark ? '#0B0F1A' : '#F0F4FF';
+  saveSettings();
+}
+
+function saveSettings(){
+  try{localStorage.setItem('ce_settings',JSON.stringify({
+    layout,examType,
+    ctDate:document.getElementById('ctDate').value,
+    finalDate:document.getElementById('finalDate').value,
+    countdown:document.getElementById('countdownToggle').checked,
+    darkMode:document.getElementById('darkModeToggle').checked,
+  }));}catch{}
+}
+function loadSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem('ce_settings')||'{}');
+    if(s.layout)setLayout(s.layout);
+    if(s.examType)setExamType(s.examType);
+    if(s.ctDate)document.getElementById('ctDate').value=s.ctDate;
+    if(s.finalDate)document.getElementById('finalDate').value=s.finalDate;
+    if(s.countdown){document.getElementById('countdownToggle').checked=true;updateCountdown();}
+    // Dark mode: default is dark (checked=true), light = unchecked
+    const isDark = s.darkMode !== undefined ? s.darkMode : true;
+    document.getElementById('darkModeToggle').checked = isDark;
+    toggleDarkMode(isDark);
+  }catch{}
+}
+
+/* ═══════════════════ BACKUP ═══════════════════ */
+function saveBackup(){
+  const data={settings:{layout,examType,ctDate:document.getElementById('ctDate').value,finalDate:document.getElementById('finalDate').value,countdown:document.getElementById('countdownToggle').checked},events,exportedAt:new Date().toISOString()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=`ce-schedule-${new Date().toISOString().slice(0,10)}.json`;a.click();
+}
+function loadBackup(e){
+  const f=e.target.files[0];if(!f)return;
+  new Promise(r=>{const fr=new FileReader();fr.onload=ev=>r(ev.target.result);fr.readAsText(f);}).then(txt=>{
+    try{
+      const d=JSON.parse(txt);
+      const s=d.settings||{};
+      if(s.ctDate)document.getElementById('ctDate').value=s.ctDate;
+      if(s.finalDate)document.getElementById('finalDate').value=s.finalDate;
+      if(s.countdown){document.getElementById('countdownToggle').checked=true;updateCountdown();}
+      if(d.events){events=d.events;saveEvents();}
+      alert('Backup loaded!');
+      if(calView==='calendar')renderCalendarView();
+    }catch{alert('Invalid backup file.');}
+  });
+}
+
+/* ═══════════════════ SERVICE WORKER ═══════════════════ */
+if('serviceWorker' in navigator){
+  const SW=`const C='ce-v2';const A=[self.location.href];self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match(self.location.href)))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([SW],{type:'application/javascript'})),{scope:'./'}).catch(()=>{});
+}
+
+/* ═══════════════════ INSTALL PROMPT ═══════════════════ */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner').classList.remove('hidden');});
+document.getElementById('installBtn').addEventListener('click',()=>{if(!deferredPrompt)return;deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;document.getElementById('installBanner').classList.add('hidden');});});
+document.getElementById('dismissBtn').addEventListener('click',()=>document.getElementById('installBanner').classList.add('hidden'));
+
+/* ═══════════════════ ESC KEY ═══════════════════ */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();closePanel();closePinOverlay();closeEventModal();}});
+document.getElementById('eventModal').addEventListener('click',function(e){if(e.target===this)closeEventModal();});
+
+/* ═══════════════════ SPLASH ═══════════════════ */
+function dismissSplash(){
+  const s=document.getElementById('splash');
+  s.classList.add('hide');
+  setTimeout(()=>s.style.display='none',520);
+}
+// Auto dismiss after loading bar finishes (~2.1s)
+setTimeout(dismissSplash, 2100);
+// Also dismiss on tap for impatient users
+document.getElementById('splash').addEventListener('click', dismissSplash);
+
+/* ═══════════════════ INIT ═══════════════════ */
+loadEvents();
+renderHero();
+renderCompact();
+setCalView('week');
+loadSettings();
+
+setInterval(()=>{renderHero();if(calView==='week'&&layout==='compact')renderCompact();},60000);
+</script>
+</body>
+</html>
